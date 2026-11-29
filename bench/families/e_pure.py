@@ -27,7 +27,7 @@ and two drafts not yet there ("Dichotomy I", "Prolegomena"). Four groups:
   the unique maximizers found by running X a for every pure-S normal form X
   of n leaves (Avon copy mode, fuel 10^4; 2026-11-30), which reproduced the
   paper's values. The paper gives no normal form, so each row expects the
-  leaf count Avon and mini agreed on at that run (`expect_src: "paper+run"`).
+  normal form's leaf count as Avon and mini agreed on it at that run (`expect_src: "paper+run"`).
 - `e.cold.*` (nf): cold engines of Dichotomy I: normal forms X such that X Y
   has no normal form for every Y. X0 = S(S(S(S(SS))(S(SS))))S is its
   theorem "The first cold engine", X2 = S(S(S(S(SS))(SSS)))S its theorem "A
@@ -130,7 +130,8 @@ HNF_ALL = 8
 HNF_FUEL = 1000
 
 CLOCK_G = [0, 1, 2, 5, 20, 100, 1000, 10000]
-AVIARY_G = 100  # aviary is not run on clocks with larger g (quadratic in term size)
+AVIARY_G = 100  # clocks with larger g are marked skip_aviary (it is quadratic in term size);
+# at g = 100 gen's 10 s aviary timeout drops it from the readers, not the capsules
 
 
 @functools.lru_cache(None)
