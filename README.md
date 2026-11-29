@@ -18,7 +18,7 @@ current results.
 | [D3](#family-d3-hoon-programs-through-nock-skinock) | Hoon programs through Nock | 24 | SKInock (urbit/benchmark) |
 | [D4](#family-d4-the-reduceron-benchmarks) | The Reduceron benchmarks (OrdList, Queens2, Taut, Clausify, PermSort) | 20 | Avon's SKIjack ports of Naylor and Runciman's suite |
 | [D5](#family-d5-joy-programs-of-our-own) | Joy programs of our own (Collatz, Ackermann, tak) | 78 | SKIlark |
-| E | Pure S: terms with exotic behaviour (cold engines, busy beavers) | planned | [paper-combinators](https://github.com/sigilante/paper-combinators) |
+| [E](#family-e-pure-s) | Pure S: countdown clocks, marker busy beavers, cold engines, head-normal-form census | 1,631 | [paper-combinators](https://github.com/sigilante/paper-combinators), *Dichotomy I* (draft) |
 | [F](#family-f-shape-stressors) | Shape stressors: deep, long, wide and exponential terms | 90 | built by the suite |
 | [G](#family-g-busy-beaver-champions) | Busy-beaver champions | 60 | BusyBeaverWiki *SKI Calculus* |
 
@@ -312,6 +312,62 @@ certify the value (head `r_RVal`; the empty stack), on that one engine, and
 are likewise share-only. `collatz5` is small enough
 for copy mode and mini.
 
+## Family E: pure S
+
+Terms built from S alone, with outcomes that are theorems or published
+computations in N. E. Davis's preprints on the combinator S
+([paper-combinators](https://github.com/sigilante/paper-combinators); most are
+mechanized in [lean-ski](https://github.com/sigilante/lean-ski)), and from
+the draft *Dichotomy I*, not yet in that repository and released for this
+suite (`bench/families/e_pure.py`). Four groups:
+
+| rows | what | expected | source |
+|---|---|---|---|
+| `e.clock.reader.m<m>.g<g>` | s10's countdown reader, m = 0..3 program layers, register g = 0 to 10^4 | WHNF with head `f` after exactly 22 + (5m+13)g contractions | s10, Theorem 1 |
+| `e.clock.k4.g<g>`, `e.clock.c6.g<g>` | s10's capsules K4 and C6 | WHNF, head `f`, after 5g+1 and 7g+1 | s10, capsule theorem |
+| `e.mbb.<n>`, n = 8..12 | the marker busy beaver's witness X, applied to the atom `a` | normal form after mbb(n) = 28, 44, 2,923, 3,623, 202,328 steps | *Dichotomy I* |
+| `e.cold.<X>.<Y>.<fuel>` | cold engines X0, X2 and T X0 (T = SS) applied to `a`, S, SS and X0 | FUEL at 10^4 and 10^5 (no normal form) | *Dichotomy I* |
+| `e.hnf.<n>.<i>` | every closed S-term of up to 8 leaves, and those of 9 leaves with no head normal form | WHNF if its block in the 38-block model is not bottom, else FUEL at 1,000 | s1 |
+
+**Clocks.** In s10 a head step *fires* when its first argument (its seat) is
+the marker F = S tw8 tw8. Here F is the free atom `f`. A head run opens only
+the seat of each step, so before F first becomes a seat its structure is
+never read, and the run with `f` makes the same steps; the firing step
+`S f y z -> f z (y z)` then leaves a weak head normal form headed by `f`.
+The row's count is therefore the theorem's firing step exactly. The theorem
+holds for arbitrary S-terms as tags; the rows use prefixes of `S`, `S S`,
+`S (S S)`, `S S S`.
+
+**Marker busy beaver.** mbb(n) is the most leftmost-outermost steps in which
+X a normalizes, over normal forms X of at most n leaves. The paper gives
+mbb(8..11) exactly and mbb(12) >= 202,328 with its witness. For n = 8..11 the
+witnesses are the unique maximizers found by running X a for every pure-S
+normal form X of n leaves (Avon copy mode, fuel 10^4), which reproduced the
+paper's four values. The paper gives no normal form, so each row expects the
+leaf count Avon and mini agreed on then (`expect_src: "paper+run"`); the
+step count is the paper's (`pin_policy: "given"`).
+
+**Cold engines.** A cold engine is a normal form X such that X Y has no
+normal form for every Y. *Dichotomy I* proves this for X0 =
+`S(S(S(S(SS))(S(SS))))S` ("The first cold engine") and X2 =
+`S(S(S(S(SS))(SSS)))S` ("A period-two engine"), and for T X whenever X is one
+(its lift lemma). Applied to the atom `a`, the term keeps a growing
+wake of `a`s (mini needs 0.6 GB by 3 * 10^4 contractions, Avon copy mode runs
+out of memory near 10^6), so those rows use fuel 10^4; applied to a closed
+term they use 10^4 and 10^5 (aviary at 10^4 only).
+
+**Head normal forms.** By s1 (Question 10 of *Dance of the Starlings*), a
+closed S-term has a head normal form (S, S X or S X Y, a weak head normal
+form here) exactly when its fold into a 38-block model of the S-law is not
+the bottom block, 36. The table is vendored from lean-ski in
+`data/e/blocktable.json` (MIT, `data/e/LICENSE.lean-ski`). Up to 7 leaves
+every term has a head normal form; 15 of the 429 terms of 8 leaves and 136 of
+the 1,430 of 9 have none. Terms here with one reach it within 11 contractions, so
+the WHNF rows are cheap; their counts are pinned by the auto policy.
+
+BB_S(10) = 1107 (*Prolegomena*, draft) is not repeated: its witness
+`SS(SS)(SSS)SSS` is family G's `g.sk.10`.
+
 ## Family F: shape stressors
 
 Synthetic terms built to a shape (`bench/families/f_shapes.py`), each with a
@@ -442,7 +498,7 @@ is wrong is reported and not timed. Results go to `results/timing-<fam>.jsonl`.
 | `expect.leaves` | family G: the normal form must print whole and have exactly this many leaves (mode nf; also on `.fuel+0` rows, whose FUEL result is that normal form) |
 | `expect.nf_ref` | expected normal form too large to store, computed by its family (`d1.quine`; `f.<shape>.<n>`) |
 | `expect.head` | expected head atom of the result (D0 constructor rows: the marker `r_<ctor>`) |
-| `expect_src` | `hand` (worked from the rules), `joyref` (SKIlark's model of the Joy reference), `aviary-rule` (aviary's bird table), `arith` (arithmetic), `corpus` (an outside corpus's recorded outcome), `examples` (SKIjack's stated results), `construction` (derived from how the term was built), `self-check` (the program checks its own answer; D4), `nock-oracle` (SKInock's Python Nock evaluator, by Nock's step rules; D3), `fuel-edge` (derived from a pin) |
+| `expect_src` | `hand` (worked from the rules), `joyref` (SKIlark's model of the Joy reference), `aviary-rule` (aviary's bird table), `arith` (arithmetic), `corpus` (an outside corpus's recorded outcome), `examples` (SKIjack's stated results), `construction` (derived from how the term was built), `self-check` (the program checks its own answer; D4), `nock-oracle` (SKInock's Python Nock evaluator, by Nock's step rules; D3), `fuel-edge` (derived from a pin), `theorem` (a theorem of the cited paper; E), `paper+run` (the paper's count, the normal form's size from our run; E) |
 | `pin` | `{steps, source}`, or null for a share-only row |
 | `engines` | engines that run the row (absent: all that can read it) |
 | `tier`, `size`, `share_ref` | tier; term size in leaves; Avon share count when built (recorded, not asserted) |

@@ -124,9 +124,14 @@ a family indexed by n, so we can plot how the cost scales.
   `tests/workloads/reduceron/`. They need SKIjack to compile.
 
 ### E. Pure S (S–L; exotic behaviour)
-Pure-S terms with known exotic behaviour, drawn from unpublished research notes.
-The specific terms and their expected results will be added here after those
-results are published.
+Pure-S terms with known exotic behaviour (built 2026-11-30; see README.md, "Family E"):
+s10's countdown clocks (firing step 22 + (5m+13)g, capsules 5g+1 and 7g+1, the marker
+as a free atom), the marker busy beaver mbb(8..12) of Dichotomy I, its cold engines X0,
+X2 and T X0 (FUEL), and s1's head-normal-form census (every S-term up to 8 leaves, and
+the 9-leaf ones without a head normal form, judged by the 38-block table). Sources:
+github.com/sigilante/paper-combinators and the draft Dichotomy I (released by Neal
+2026-11-26). Not built: the certified-exit census (Murmuration II): its verdicts are about
+riders' trails in the frame model, and how to turn them into outcomes an engine reports is open.
 
 ### G. Busy-beaver champions (public; bbchallenge wiki)
 From the BusyBeaverWiki page *SKI Calculus* (CC BY 4.0, oldid 10480). Ξ₀(n) is the largest

@@ -98,8 +98,12 @@ class _Deadline:
         return self._now() > self._t
 
 
-#: Print budget for rows that check only status, count or head: the head is
-#: the first token, which any budget keeps.
+#: Print budget for rows that check only status, count or head. aviary and
+#: mini print the head first under any budget; Avon's budget counts every node
+#: it visits, application nodes included, and it reaches the head only after
+#: the whole left spine, so a result with more arguments than the budget
+#: prints nothing. Rows whose results have long spines set `print_budget`
+#: (see gen.print_budget).
 SMALL_PRINT_BUDGET = 64
 
 
