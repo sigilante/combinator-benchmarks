@@ -4,6 +4,16 @@ Correctness and speed benchmarks for combinator reducers over SKI, BCKW and
 Smullyan's named birds. See `PLAN.md` for the scope and `BENCHMARKS.md` for the
 current results.
 
+## Using the benchmarks without our harness
+
+To test your own reducer, start in [`corpus/`](corpus/README.md). It holds
+every benchmark (4,318 of them) as one JSON line each: the term in plain
+text, the mode (`nf` or `whnf`), the fuel, and the expected status, result
+and step count. Its README defines what counts as a step and how results are
+compared, and `corpus/verify.py` (standard library only) loads the corpus and
+checks a reducer's answers. Nothing else in this repository is needed for
+that; the rest is the harness that builds and checks the corpus.
+
 ## Families
 
 | family | what it is | rows | source of the terms |
@@ -22,8 +32,9 @@ current results.
 | [F](#family-f-shape-stressors) | Shape stressors: deep, long, wide and exponential terms | 90 | built by the suite |
 | [G](#family-g-busy-beaver-champions) | Busy-beaver champions | 60 | BusyBeaverWiki *SKI Calculus* |
 
-Rows include fuel-edge variants. Each family's terms and expected results are in
-`manifests/<family>.jsonl`; large terms live under `data/` (see the family's section).
+Rows include the harness's fuel-edge variants; `corpus/` has each benchmark
+once. The harness's own row files are `manifests/<family>.jsonl`, with large
+terms under `data/` (see the family's section).
 
 ## Engines
 
@@ -61,6 +72,7 @@ engine skipped:
     python3 -m bench.gen       # build manifests/*.jsonl and pin each row's count
     python3 -m bench.check     # run every engine, write results/, exit 1 on any failure
     python3 -m bench.report    # rewrite BENCHMARKS.md
+    python3 -m bench.export    # rewrite corpus/ (the public corpus) from the manifests
     python3 -m bench.selftest  # plant bugs in mini; every one must be caught
     python3 -m bench.timing C  # CPU time and peak RSS on the larger rows
 
