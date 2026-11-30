@@ -332,7 +332,12 @@ suite (`bench/families/e_pure.py`). Four groups:
 **Clocks.** In s10 a head step *fires* when its first argument (its seat) is
 the marker F = S tw8 tw8. Here F is the free atom `f`. A head run opens only
 the seat of each step, so before F first becomes a seat its structure is
-never read, and the run with `f` makes the same steps; the firing step
+never read. The run with `f` makes the same steps provided no earlier seat
+is an application headed by F and the first seat equal to F is a copy of the
+marker. Both hold: F enters only through BOT, which stays in the register
+below its top KCAP (never opened, by s10) until the fixed exit segments; and
+a simulation with the true F agreed for m = 0..3, g <= 100 and both
+capsules. The firing step
 `S f y z -> f z (y z)` then leaves a weak head normal form headed by `f`.
 The row's count is therefore the theorem's firing step exactly. The theorem
 holds for arbitrary S-terms as tags; the rows use prefixes of `S`, `S S`,
@@ -351,7 +356,10 @@ step count is the paper's (`pin_policy: "given"`).
 normal form for every Y. *Dichotomy I* proves this for X0 =
 `S(S(S(S(SS))(S(SS))))S` ("The first cold engine") and X2 =
 `S(S(S(S(SS))(SSS)))S` ("A period-two engine"), and for T X whenever X is one
-(its lift lemma). Applied to the atom `a`, the term keeps a growing
+(its lift lemma). (The draft's statement of the first theorem prints X0 as
+`S(S(A A))S` with A = S(SS): nine leaves against its own "ten", and that
+term applied to `a` normalizes in 18 steps. The ten-leaf term above is its
+scripts' and the one its proof fits.) Applied to the atom `a`, the term keeps a growing
 wake of `a`s (mini needs 0.6 GB by 3 * 10^4 contractions, Avon copy mode runs
 out of memory near 10^6), so those rows use fuel 10^4; applied to a closed
 term they use 10^4 and 10^5.

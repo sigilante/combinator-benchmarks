@@ -11,10 +11,18 @@ and two drafts not yet there ("Dichotomy I", "Prolegomena"). Four groups:
   (mechanized in lean-ski). A head step *fires* when its first argument is
   the marker F = S tw8 tw8. The countdown reader with m program layers and
   register g first fires at head step 22 + (5m+13)g (its Theorem 1); the
-  capsules K4 and C6 at steps 5g+1 and 7g+1 (its capsule theorem). Here F is the free atom `f`:
-  a head run opens only the first argument of each step (its "seat"), so
-  until F is a seat its insides are never read, and the run with `f` in its
-  place makes the same steps. The firing step S f y z -> f z (y z) then
+  capsules K4 and C6 at steps 5g+1 and 7g+1 (its capsule theorem). Here F
+  is the free atom `f`. A head run opens only the first argument of each
+  step (its "seat"), and the run with `f` in its place makes the same steps
+  provided (i) no seat before the firing is an application headed by F
+  (which the true run would open and the `f` run would stop at) and (ii) the
+  first seat equal to F is a copy of the marker, not an S tw8 tw8 built by
+  the run. Both hold: F enters only through BOT, which stays in the register
+  below its top KCAP (never opened, by s10) until the fixed exit segments
+  (s10's segment lemma (b), (e), (f) and the capsule lemmas' base cases),
+  whose free variables are never seats; and a simulation of both runs (true
+  F and f) for m = 0..3, g up to 100 and both capsules agreed (Wizard
+  review, 2026-11-30). The firing step S f y z -> f z (y z) then
   leaves a weak head normal form with head `f`. So each row expects WHNF,
   head f, after exactly the theorem's number of contractions (pin_policy
   "given", the pin's source naming the theorem). The program's tags are
@@ -33,9 +41,11 @@ and two drafts not yet there ("Dichotomy I", "Prolegomena"). Four groups:
   theorem "The first cold engine", X2 = S(S(S(S(SS))(SSS)))S its theorem "A
   period-two engine", and T X0 (T = SS) one by its lift lemma. Each is applied to
   the atom a, to S, to SS and to X0, and must run out of fuel
-  (`expect_src: "theorem"`). (The draft's statement of the first theorem writes X0
-  as S(S(A A))S with A = S(SS), nine leaves, which normalizes; the term of
-  its scripts and of this suite has ten.)
+  (`expect_src: "theorem"`). (The draft's statement of the first theorem
+  writes X0 as S(S(A A))S with A = S(SS): nine leaves, against its own "ten
+  leaves", and that term applied to a normalizes, so it is no cold engine.
+  The term of the draft's scripts and of this suite, S(S(S A A))S, has ten
+  and is the one its proof fits.)
 - `e.hnf.<n>.<i>` (whnf): every closed S-term of n <= HNF_ALL leaves, and
   the terms of HNF_ALL + 1 leaves that have no head normal form. By
   paper-combinators s1, "Head Normal Forms of the Combinator S" (mechanized
@@ -111,7 +121,7 @@ def capsule(c, g):
 X0 = "S (S (S (S (S S)) (S (S S)))) S"
 X2 = "S (S (S (S (S S)) (S S S))) S"
 COLD = {"x0": X0, "x2": X2, "tx0": f"S S ({X0})"}
-COLD_ARGS = {"a": "a", "s": "S", "ss": "S S", "x0": f"({X0})"}
+COLD_ARGS = {"a": "a", "s": "S", "ss": "(S S)", "x0": f"({X0})"}
 COLD_FUEL = [10**4, 10**5]
 #: X a is run at 10^4 only: its term grows with the inert wake of `a`s, and
 #: mini needs 0.6 GB by 3 * 10^4 (applied to a closed term it stays small)
