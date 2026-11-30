@@ -3382,6 +3382,39 @@ graph-reduction count (held as a regression pin). Size is in leaves.
 | `d5.own.tak840.c.ctor` | L | WHNF, head `r_RVal` | 1,086,340 | 90,226,032 | 37,186,659 | 2.43 | avon-copy@e69cf59 |
 | `d5.own.tak840.c.val` | L | NORMAL | 1,086,477 | 90,226,075 | 37,186,702 | 2.43 | avon-copy@e69cf59 |
 
+## Family E
+
+1631 rows (795 of them fuel-edge rows). aviary `bfba908+dirty`, Avon repo `e69cf59`, binary `avon 0.1.0` built 2026-11-06T17:09:27 (sha256 `91a03aac2701b9ff`).
+
+| engine | checks | pass | fail |
+|---|---:|---:|---:|
+| aviary | 1493 | 1493 | 0 |
+| avon-copy | 1631 | 1631 | 0 |
+| avon-share | 1106 | 1106 | 0 |
+| mini | 1631 | 1631 | 0 |
+
+## Family F
+
+90 rows (54 of them fuel-edge rows). aviary `bfba908+dirty`, Avon repo `e69cf59`, binary `avon 0.1.0` built 2026-11-06T17:09:27 (sha256 `91a03aac2701b9ff`).
+
+| engine | checks | pass | fail |
+|---|---:|---:|---:|
+| aviary | 55 | 55 | 0 |
+| avon-copy | 75 | 75 | 0 |
+| avon-share | 60 | 60 | 0 |
+| mini | 86 | 86 | 0 |
+
+## Family G
+
+60 rows (45 of them fuel-edge rows). aviary `bfba908+dirty`, Avon repo `e69cf59`, binary `avon 0.1.0` built 2026-11-06T17:09:27 (sha256 `91a03aac2701b9ff`).
+
+| engine | checks | pass | fail |
+|---|---:|---:|---:|
+| aviary | 60 | 60 | 0 |
+| avon-copy | 52 | 52 | 0 |
+| avon-share | 26 | 26 | 0 |
+| mini | 60 | 60 | 0 |
+
 ## Timing, family C
 
 3 interleaved runs per engine; CPU = user + sys seconds of the whole

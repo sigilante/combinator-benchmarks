@@ -27,11 +27,11 @@ from . import engines as E
 from . import mini
 import os
 
-from .families import a_semantics, b_birds, c_church, d0_avon, d1_skijack, d2_skilark, d3_skinock, d4_reduceron, d5_own, f_shapes, g_busybeaver
+from .families import a_semantics, b_birds, c_church, d0_avon, d1_skijack, d2_skilark, d3_skinock, d4_reduceron, d5_own, e_pure, f_shapes, g_busybeaver
 
 FAMILIES = {"A": a_semantics, "B": b_birds, "C": c_church, "D0": d0_avon, "D1": d1_skijack,
             "D2": d2_skilark, "D3": d3_skinock, "D4": d4_reduceron,
-            "F": f_shapes, "G": g_busybeaver}
+            "E": e_pure, "F": f_shapes, "G": g_busybeaver}
 if (Path(__file__).resolve().parent.parent / "data" / "d5").exists():
     FAMILIES["D5"] = d5_own  # only once vendored: python3 -m bench.vendor_d2 --own
 
@@ -56,7 +56,11 @@ def print_budget(r):
     """How much of a result a row needs printed: all of it to compare a normal
     form or count its leaves, else only enough for the status line and the head."""
     whole = expected_nf(r["expect"]) is not None or r["expect"].get("leaves") is not None
-    return E.AVON_PRINT_BUDGET if whole else E.SMALL_PRINT_BUDGET
+    if whole:
+        return E.AVON_PRINT_BUDGET
+    # A row whose result has a long spine sets its own: Avon reaches the head
+    # only after visiting every node of the spine (family E's clocks).
+    return max(E.SMALL_PRINT_BUDGET, r.get("print_budget") or 0)
 
 
 def run1(engine, r, fuel, timeout=None):
@@ -316,6 +320,8 @@ def _row_key(r):
         # Keyed by name only: after changing how family F builds a term, delete
         # manifests/.F.partial.jsonl before resuming.
         fields["term_ref"] = r["term_ref"]
+    if r.get("print_budget"):  # likewise only when present
+        fields["print_budget"] = r["print_budget"]
     return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()[:16]
 
 

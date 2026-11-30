@@ -124,9 +124,14 @@ a family indexed by n, so we can plot how the cost scales.
   `tests/workloads/reduceron/`. They need SKIjack to compile.
 
 ### E. Pure S (S–L; exotic behaviour)
-Pure-S terms with known exotic behaviour, drawn from unpublished research notes.
-The specific terms and their expected results will be added here after those
-results are published.
+Pure-S terms with known exotic behaviour (built 2026-11-30; see README.md, "Family E"):
+s10's countdown clocks (firing step 22 + (5m+13)g, capsules 5g+1 and 7g+1, the marker
+as a free atom), the marker busy beaver mbb(8..12) of Dichotomy I, its cold engines X0,
+X2 and T X0 (FUEL), and s1's head-normal-form census (every S-term up to 8 leaves, and
+the 9-leaf ones without a head normal form, judged by the 38-block table). Sources:
+github.com/sigilante/paper-combinators and the draft Dichotomy I (released by Neal
+2026-11-26). Not built: the certified-exit census (Murmuration II): its verdicts are about
+riders' trails in the frame model, and how to turn them into outcomes an engine reports is open.
 
 ### G. Busy-beaver champions (public; bbchallenge wiki)
 From the BusyBeaverWiki page *SKI Calculus* (CC BY 4.0, oldid 10480). Ξ₀(n) is the largest
@@ -272,3 +277,4 @@ Deferred, because they need changes in the engines or more work:
 - 2026-11-26: Slated (Next steps 4, Neal): once all families are built, refactor the raw inputs into plaintext combinator statements matched with their targets (normal form, leaf or step count), on the manifest JSON's model rather than the vendored SKIT/Hoon/tarball formats.
 - 2026-11-26: Step 4 clarified (Neal): the objection to the raw inputs is organizational, not material; the plaintext corpus is for a newcomer to find and use the benchmarks without the harness.
 - 2026-11-26: Payload decoding for D2/D5 (branch payload-decoding): each run gains a `.val` row, `show (run)` to full normal form, show built per run's type table (bench/joyshow.py; tables recorded by vendor_d2 --types from SKIlark's generated source, result constructors' names, order and arities checked). 944 D2 + 26 D5 rows; 92 D2 results hold quotations/symbols, read by kind only. D2 9,522 rows clean (aviary 1,272, avon-copy 9,522, avon-share 5,664, mini 9,522; peak 2.62 GB); D5 78 rows clean; selftest adds a hand-built Scott result (wrong number, sign, truth value, order, length all fail). Two check runs were killed at the 3 GB cap: check's parent kept gen's expansion cache under the mini children; check now drops it between passes and before big chunks. Angel review: README stale on D5 pinning and overstated --types checks; re-vendoring silently dropped .val rows (now refused). README gains a families table; mini's WHNF line corrected.
+- 2026-11-30: Family E built (branch family-e): 836 rows (1,631 with fuel edges) from paper-combinators s10 (countdown reader and capsules, first firing 22+(5m+13)g, 5g+1, 7g+1, marker F as the atom f) and s1 (38-block head-normal-form oracle over every S-term up to 8 leaves and the 9-leaf ones without one; table vendored from lean-ski 102602c), and the draft Dichotomy I (mbb(8..12) = 28, 44, 2923, 3623, >=202328, reproduced by exhaustive search for 8..11 with unique witnesses; cold engines X0, X2, T X0 to FUEL). Check clean (aviary 1,493, avon-copy 1,631, avon-share 1,106, mini 1,631). Fixed on the way: Avon's print budget reaches the head only after the whole spine (rows may set print_budget); X a rows held to fuel 10^4 (mini 0.6 GB by 3*10^4); report now covers every family (F and G had been missing). Angel review: README engine coverage (aviary dropped on gen's 10 s timeout), field table, report glob. Wizard review: the .ss cold rows built (X S) S, now X (S S); the f-for-F argument's two conditions stated; dichotomy1.tex prints X0 with nine leaves (its scripts' ten-leaf term used), and its X2 startup target reads G(G D0), at step 19. Not built: the certified-exit census.
