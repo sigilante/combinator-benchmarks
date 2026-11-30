@@ -99,7 +99,7 @@ def birds():
     toks = set()
     for line in (ROOT / "manifests" / "B.jsonl").open():
         r = json.loads(line)
-        if ".fuel" not in r["id"]:
+        if r["expect_src"] != "fuel-edge":
             toks |= set(re.findall(r"[^ ()]+", r["term"]))
     names = sorted(t for t in toks if t in Bd.BY_NAME and t not in {"S", "K", "I", "B", "C", "W"})
     lines = ["# Birds named in family B's native rows (aviary's table): `name args = result`.",
@@ -119,7 +119,8 @@ def main():
     for fam in FAMILIES:
         path = ROOT / "manifests" / f"{fam}.jsonl"
         rows = [json.loads(l) for l in path.open()]
-        rows = [_row(r, get) for r in rows if ".fuel" not in r["id"]]
+        # fuel-edge rows are derived from a pin; by tag, not id (D0 has ids with ".fuel")
+        rows = [_row(r, get) for r in rows if r["expect_src"] != "fuel-edge"]
         text = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
         if fam in GZIP:
             with gzip.open(OUT / f"{fam}.jsonl.gz", "wt", encoding="utf-8") as f:

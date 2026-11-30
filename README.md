@@ -7,33 +7,34 @@ current results.
 ## Using the benchmarks without our harness
 
 To test your own reducer, start in [`corpus/`](corpus/README.md). It holds
-every benchmark (4,318 of them) as one JSON line each: the term in plain
+every benchmark (4,326 of them) as one JSON line each: the term in plain
 text, the mode (`nf` or `whnf`), the fuel, and the expected status, result
 and step count. Its README defines what counts as a step and how results are
 compared, and `corpus/verify.py` (standard library only) loads the corpus and
-checks a reducer's answers. Nothing else in this repository is needed for
-that; the rest is the harness that builds and checks the corpus.
+checks a reducer's answers. Besides `corpus/` you need only the stored
+subterms of families D2, D3 and D5 under `data/`; the rest of the repository
+is the harness that builds and checks the corpus.
 
 ## Families
 
-| family | what it is | rows | source of the terms |
+| family | what it is | benchmarks (rows) | source of the terms |
 |---|---|---:|---|
-| A | Semantics micro-suite: each rule on fresh atoms, laziness traps (`K x Ω`), divergence, partial application, Church booleans and pairs | 309 | written by hand |
-| B | The aviary: Smullyan's birds (49, plus 6 sages) natively and as SKI, SK and BCKW expansions, which must agree | 880 | aviary's birds and bracket abstraction |
-| C | Church-numeral arithmetic, parametric in n: add, mul, exp, towers of twos, pred, sub, factorial, Fibonacci, Ackermann, Collatz | 280 | λ-terms by aviary's bracket abstraction |
+| A | Semantics micro-suite: each rule on fresh atoms, laziness traps (`K x Ω`), divergence, partial application, Church booleans and pairs | 84 (309) | written by hand |
+| B | The aviary: Smullyan's birds (49, plus 6 sages) natively and as SKI, SK and BCKW expansions, which must agree | 220 (880) | aviary's birds and bracket abstraction |
+| C | Church-numeral arithmetic, parametric in n: add, mul, exp, towers of twos, pred, sub, factorial, Fibonacci, Ackermann, Collatz | 85 (280) | λ-terms by aviary's bracket abstraction |
 | D | Compiled programs, one sub-family per corpus: | | |
-| [D0](#family-d0-avons-conformance-corpus) | Avon's conformance corpus: SKIjack executables (self-interpreter towers, parsers, scry programs) | 340 | Avon's SKIT files |
-| [D1](#family-d1-skijack-programs-and-the-quine) | SKIjack programs and the quine | 77 | SKIjack |
-| [D2](#family-d2-skilarks-pinned-joy-programs) | SKIlark's pinned Joy programs, results read back | 9,522 | SKIlark (Joy to SKI) |
-| [D3](#family-d3-hoon-programs-through-nock-skinock) | Hoon programs through Nock | 24 | SKInock (urbit/benchmark) |
-| [D4](#family-d4-the-reduceron-benchmarks) | The Reduceron benchmarks (OrdList, Queens2, Taut, Clausify, PermSort) | 20 | Avon's SKIjack ports of Naylor and Runciman's suite |
-| [D5](#family-d5-joy-programs-of-our-own) | Joy programs of our own (Collatz, Ackermann, tak) | 78 | SKIlark |
-| [E](#family-e-pure-s) | Pure S: countdown clocks, marker busy beavers, cold engines, head-normal-form census | 1,631 | [paper-combinators](https://github.com/sigilante/paper-combinators), *Dichotomy I* (draft) |
-| [F](#family-f-shape-stressors) | Shape stressors: deep, long, wide and exponential terms | 90 | built by the suite |
-| [G](#family-g-busy-beaver-champions) | Busy-beaver champions | 60 | BusyBeaverWiki *SKI Calculus* |
+| [D0](#family-d0-avons-conformance-corpus) | Avon's conformance corpus: SKIjack executables (self-interpreter towers, parsers, scry programs) | 88 (340) | Avon's SKIT files |
+| [D1](#family-d1-skijack-programs-and-the-quine) | SKIjack programs and the quine | 20 (77) | SKIjack |
+| [D2](#family-d2-skilarks-pinned-joy-programs) | SKIlark's pinned Joy programs, results read back | 2,832 (9,522) | SKIlark (Joy to SKI) |
+| [D3](#family-d3-hoon-programs-through-nock-skinock) | Hoon programs through Nock | 12 (24) | SKInock (urbit/benchmark) |
+| [D4](#family-d4-the-reduceron-benchmarks) | The Reduceron benchmarks (OrdList, Queens2, Taut, Clausify, PermSort) | 20 (20) | Avon's SKIjack ports of Naylor and Runciman's suite |
+| [D5](#family-d5-joy-programs-of-our-own) | Joy programs of our own (Collatz, Ackermann, tak) | 78 (78) | SKIlark |
+| [E](#family-e-pure-s) | Pure S: countdown clocks, marker busy beavers, cold engines, head-normal-form census | 836 (1,631) | [paper-combinators](https://github.com/sigilante/paper-combinators), *Dichotomy I* (draft) |
+| [F](#family-f-shape-stressors) | Shape stressors: deep, long, wide and exponential terms | 36 (90) | built by the suite |
+| [G](#family-g-busy-beaver-champions) | Busy-beaver champions | 15 (60) | BusyBeaverWiki *SKI Calculus* |
 
-Rows include the harness's fuel-edge variants; `corpus/` has each benchmark
-once. The harness's own row files are `manifests/<family>.jsonl`, with large
+Benchmarks are counted as in `corpus/`, each once; rows (in parentheses)
+add the harness's fuel-edge variants. The harness's own row files are `manifests/<family>.jsonl`, with large
 terms under `data/` (see the family's section).
 
 ## Engines
@@ -538,7 +539,7 @@ is wrong is reported and not timed. Results go to `results/timing-<fam>.jsonl`.
 | `skip_aviary` | aviary cannot finish the row in time; it is not run there |
 | `print_budget` | atoms of the result to print where no normal form is compared, if more than 64 (E's clocks) |
 | `share_fuel` | the share-mode fuel `auto_pin` uses, and a share-only row's `fuel` (default 4 x 10^9) |
-| `pin_policy` | absent: aviary pins the row; `auto`: `auto_pin` (see below); `given`: the pin comes with the row from an outside source and must be reproduced (`given_pin`) |
+| `pin_policy` | absent: aviary pins the row; `auto`: `auto_pin` (see "Where pins come from"); `given`: the pin comes with the row from an outside source and must be reproduced (`given_pin`) |
 | `require_aviary`, `copy` | `auto_pin` inputs: drop the row unless aviary pins it; `false` = never run copy mode |
 | `note` | free text, including why a row is share-only |
 
@@ -552,8 +553,8 @@ is wrong is reported and not timed. Results go to `results/timing-<fam>.jsonl`.
   times factorial, fibonacci, ackermann and tak under several abstraction
   and reduction variants (Criterion wall-clock times; no contraction counts).
   Our Church-numeral family C covers the first three in pure SKI, without
-  primitives; tak is planned.
+  primitives; tak is in family D5, compiled from Joy.
 - *SKI Calculus*, BusyBeaverWiki, <https://wiki.bbchallenge.org/wiki/SKI_Calculus>
   (oldid 10480, CC BY 4.0), accessed 2026-11-25. Busy-beaver champions for SKI,
   SK and BCKW terms: the largest normal form (in leaves) of a terminating term of
-  each size. Planned as family G.
+  each size. Family G.

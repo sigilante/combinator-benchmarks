@@ -2,14 +2,26 @@
 
 Standard library only. As a library:
 
-    from verify import benchmarks, problems
-    for b in benchmarks("C"):
-        status, steps, result = my_reducer(b["term"], b["mode"], b["fuel"])
+    from verify import benchmarks, problems, needs_whole_result
+    for b in benchmarks("C", max_chars=10**6, max_steps=10**6):
+        status, steps, result = my_reducer(b["term"], b["mode"], b["fuel"],
+                                           print_all=needs_whole_result(b))
         print(b["id"], problems(b, status, steps, result) or "ok")
 
 `benchmarks` yields each benchmark with its term written out in full (stored
 references expanded, family F's recipes built), so `b["term"]` is plain text.
+`max_chars` and `max_steps` skip, before anything is expanded, terms longer
+than that and benchmarks with a larger or no step count (no count: only a
+sharing reducer finishes them; their fuel is in the billions).
+`needs_whole_result(b)` is False when only the status, steps and head are
+compared: such results (weak head normal forms above all) can run to
+gigabytes printed, so print only the first few atoms.
 `problems` returns how a result misses the expectation ([] when it meets it).
+
+D2, D3 and D5 terms name subterms stored in ../data/d2, d3, d5 (the row's
+`defs`): the corpus needs those files beside it. Written out, D2's terms come
+to about 5.5 GB in all (up to 64 MB each); expanded subterms are cached up to
+CACHE_MAX characters.
 
 As a script it runs the suite's small reference reducer (../bench/mini.py,
 the textbook rules, normal order) on every benchmark it can, as a check of
@@ -41,6 +53,7 @@ def _lines(family):
 
 
 _DEFS: dict = {}
+CACHE_MAX = 200_000_000  # characters of expanded subterms kept between rows
 
 
 def expand(term, defs_path):
@@ -51,6 +64,8 @@ def expand(term, defs_path):
         with gzip.open(ROOT / defs_path, "rt", encoding="utf-8") as f:
             _DEFS[defs_path] = (json.load(f), {})
     defs, done = _DEFS[defs_path]
+    if sum(map(len, done.values())) > CACHE_MAX:
+        done.clear()
 
     def full(name):
         if name not in done:
@@ -87,10 +102,53 @@ def build(b):
     return term, (nf() if nf else None)
 
 
-def benchmarks(family):
-    """The family's benchmarks, terms written out in full."""
+_SIZES: dict = {}
+
+
+def expanded_size(term, defs_path):
+    """The length `expand` would give, without expanding."""
+    if defs_path not in _DEFS:
+        expand("", defs_path)
+    defs = _DEFS[defs_path][0]
+    sizes = _SIZES.setdefault(defs_path, {})
+
+    def size(name):  # iterative: stored terms nest deeply
+        stack = [name]
+        while stack:
+            n = stack[-1]
+            refs = [r for r in re.findall(r"@([0-9a-f]+)", defs[n]) if r not in sizes]
+            if refs:
+                stack += refs
+                continue
+            stack.pop()
+            sizes[n] = _flat(defs[n], sizes)
+        return sizes[name]
+    for r in set(re.findall(r"@([0-9a-f]+)", term)):
+        size(r)
+    return _flat(term, sizes)
+
+
+def _flat(text, sizes):
+    refs = re.findall(r"@([0-9a-f]+)", text)
+    return len(text) + sum(sizes[r] + 2 - len(r) - 1 for r in refs)
+
+
+def _size(b):
+    if b["term"] is None:
+        return b["n"] * 6  # family F's recipes: a few characters per step of n
+    return expanded_size(b["term"], b["defs"]) if b.get("defs") else len(b["term"])
+
+
+def benchmarks(family, max_chars=None, max_steps=None):
+    """The family's benchmarks, terms written out in full; with `max_chars`
+    or `max_steps`, only those within them (see the module docstring)."""
     for line in _lines(family):
         b = json.loads(line)
+        steps = b["expect"]["steps"]
+        if max_steps is not None and (steps is None or steps > max_steps):
+            continue
+        if max_chars is not None and _size(b) > max_chars:
+            continue
         if b["term"] is None:
             b["term"], nf = build(b)
             if nf is not None:
@@ -154,6 +212,13 @@ def expected_nf(expect):
     return expect.get("nf")
 
 
+def needs_whole_result(b):
+    """Whether benchmark `b` compares the whole result (a normal form, a
+    numeral or a leaf count), not only its status, steps and head."""
+    e = b["expect"]
+    return any(e.get(k) is not None for k in ("nf", "numeral", "leaves"))
+
+
 def problems(b, status, steps, result):
     """How (status, steps, printed result) misses benchmark `b`; [] if it meets it.
     `steps` may be None to skip the count."""
@@ -175,6 +240,8 @@ def problems(b, status, steps, result):
         if head != e["head"]:
             out.append(f"head {head!r} != {e['head']!r}")
     if e.get("leaves") is not None:
+        if (result or "").endswith("..."):
+            out.append("result cut off, so its leaves cannot be counted")
         n = sum(1 for t in _tokens(result or "") if t not in "()")
         if n != e["leaves"]:
             out.append(f"leaves {n} != {e['leaves']}")
@@ -203,26 +270,20 @@ def main(argv):
              if l and not l.startswith("#")} - set(mini.RULES)
     bad = 0
     for fam in fams:
-        ran = skipped = fails = 0
-        for b in benchmarks(fam):
-            fuel = b["fuel"] if b["fuel"] is not None else 10**9
-            steps = b["expect"].get("steps")
-            if (len(b["term"]) > max_chars or steps is None or steps > max_steps
-                    or named & set(_tokens(b["term"]))):  # no copy count: only a sharing reducer finishes
-                skipped += 1
+        total, ran, fails = len(_lines(fam)), 0, 0
+        for b in benchmarks(fam, max_chars=max_chars, max_steps=max_steps):
+            if named & set(_tokens(b["term"])):
                 continue
             reduce = mini.reduce if b["mode"] == "nf" else mini.reduce_whnf
-            status, steps, t = reduce(mini.parse(b["term"]), fuel)
-            e = b["expect"]
-            whole = expected_nf(e) is not None or e.get("leaves") is not None
+            status, steps, t = reduce(mini.parse(b["term"]), b["fuel"])
             # a result can unfold to millions of atoms: print all of it only to compare it
-            p = problems(b, status, steps, mini.show(t) if whole else mini.show(t, budget=64))
+            p = problems(b, status, steps, mini.show(t) if needs_whole_result(b) else mini.show(t, budget=64))
             ran += 1
             if p:
                 fails += 1
                 print(f"  FAIL {b['id']}: {'; '.join(p)}")
-        print(f"{fam}: {ran} ran, {fails} failed, {skipped} skipped (too large, no copy count, or birds mini lacks)",
-              flush=True)
+        print(f"{fam}: {ran} ran, {fails} failed, {total - ran} skipped "
+              f"(over the limits, no copy count, or birds mini lacks)", flush=True)
         bad += fails
     return 1 if bad else 0
 
