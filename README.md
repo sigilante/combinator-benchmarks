@@ -1,4 +1,6 @@
-# combinator-benchmarks
+# Combinator Benchmarks
+
+**Status ~2026.11.30:  The benchmarks cover a wide range of elementary and pathological cases, including real code drawn from SKIjack and SKIlark programs.  The benchmark suite is considered complete.**
 
 Correctness and speed benchmarks for combinator reducers over SKI, BCKW and
 Smullyan's named birds. See `PLAN.md` for the scope and `BENCHMARKS.md` for the
